@@ -39,13 +39,18 @@ jobs:
         run: |
           unzip -o Mondol_Algerien_Android_Project.zip -d source
 
-      - name: Build APK
+      - name: Find and build project
         run: |
-          cd source/Mondol_Algerien_Android_Project
+          PROJECT_DIR=$(dirname "$(find source -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          echo "Project directory: $PROJECT_DIR"
+          test -f "$PROJECT_DIR/build.gradle" -o -f "$PROJECT_DIR/build.gradle.kts"
+          cd "$PROJECT_DIR"
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Mondol-Algerien-APK
-          path: source/Mondol_Algerien_Android_Project/app/build/outputs/apk/debug/app-debug.apk
+          path: source/**/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
